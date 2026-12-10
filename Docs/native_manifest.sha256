@@ -1,0 +1,7 @@
+# KKS libOni native manifest generated 2026-12-10
+f175d1db4b74342f17b3f7f38c4ab1782c58d1880618d7f98dad5e1beb4fd645  Assets/Plugins/Android/libs/arm64-v8a/libOni.so
+9bb2227fd5bf39cef1bc697bbeef40cdc32d9567ac2fb285e8e96ed013e3d463  Assets/Plugins/Android/libs/arm64-v8a/libc++_shared.so
+025fbb5b898b2ed3be2515566c292f9f90b7c9c0da441b247cb2fa5f4d29f67e  Assets/Plugins/Android/libs/armeabi-v7a/libOni.so
+c93fd24d94d79dd7c02ecf7e24f59692ad9743f8f681200393ff1f5a6d004b6a  Assets/Plugins/Android/libs/armeabi-v7a/libc++_shared.so
+74152fb39ae8c03310abc9bba000cc652b1ba9679e28669391c8072de7376142  Assets/Plugins/x86_64/libOni.so
+9b3f55df4e6bba7efa40149d507561c5843cb2c0300aebfb56e7f5dddf269d72  /root/lianhuo/kks_android_port/KoikatsuSunshine_arm64_zh_static_v53.apk
