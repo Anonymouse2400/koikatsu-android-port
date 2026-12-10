@@ -33,15 +33,16 @@ namespace HSceneUtility
 
 		public void OnInitializePotentialDrag(PointerEventData eventData)
 		{
-			if (!GlobalMethod.IsCameraActionFlag(base.guideObject.flags.ctrlCamera))
+			if (base.guideObject != null && base.guideObject.flags != null)
 			{
+				BeginGuideInteraction();
 				oldPos = eventData.pressPosition;
 			}
 		}
 
 		public override void OnDrag(PointerEventData eventData)
 		{
-			if (!GlobalMethod.IsCameraActionFlag(base.guideObject.flags.ctrlCamera))
+			if (base.guideObject != null && base.guideObject.isDrag && camera != null)
 			{
 				base.OnDrag(eventData);
 				bool _snap = false;
@@ -55,29 +56,36 @@ namespace HSceneUtility
 
 		public void OnPointerDown(PointerEventData eventData)
 		{
-			if (!GlobalMethod.IsCameraActionFlag(base.guideObject.flags.ctrlCamera))
+			if (base.guideObject != null && base.guideObject.flags != null)
 			{
-				GlobalMethod.SetCameraMoveFlag(base.guideObject.flags.ctrlCamera, false);
-				base.guideObject.isDrag = true;
+				BeginGuideInteraction();
+				oldPos = eventData.position;
 			}
 		}
 
 		public void OnPointerUp(PointerEventData eventData)
 		{
-			GlobalMethod.SetCameraMoveFlag(base.guideObject.flags.ctrlCamera, true);
-			base.guideObject.isDrag = false;
+			EndGuideInteraction();
 		}
 
 		private Vector3 WorldPos(Vector2 _screenPos)
 		{
+			if (camera == null)
+			{
+				return base.transform.position;
+			}
 			Plane plane = new Plane(camera.transform.forward * -1f, base.transform.position);
-			Ray ray = RectTransformUtility.ScreenPointToRay(camera, _screenPos);
+			Ray ray = camera.ScreenPointToRay(_screenPos);
 			float enter = 0f;
 			return (!plane.Raycast(ray, out enter)) ? base.transform.position : ray.GetPoint(enter);
 		}
 
 		private Vector3 AxisPos(Vector2 _screenPos)
 		{
+			if (camera == null)
+			{
+				return base.transform.position;
+			}
 			Vector3 position = base.transform.position;
 			Plane plane = new Plane(base.transform.forward, position);
 			if (!plane.GetSide(camera.transform.position))
@@ -85,7 +93,7 @@ namespace HSceneUtility
 				plane = new Plane(base.transform.forward * -1f, position);
 			}
 			Vector3 up = base.transform.up;
-			Ray ray = RectTransformUtility.ScreenPointToRay(camera, _screenPos);
+			Ray ray = camera.ScreenPointToRay(_screenPos);
 			float enter = 0f;
 			return (!plane.Raycast(ray, out enter)) ? Vector3.Project(position, up) : Vector3.Project(ray.GetPoint(enter), up);
 		}

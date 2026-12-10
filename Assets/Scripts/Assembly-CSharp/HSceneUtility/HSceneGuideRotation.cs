@@ -34,17 +34,19 @@ namespace HSceneUtility
 
 		public void OnPointerDown(PointerEventData eventData)
 		{
-			if (!GlobalMethod.IsCameraActionFlag(base.guideObject.flags.ctrlCamera))
+			if (base.guideObject != null && base.guideObject.flags != null)
 			{
-				GlobalMethod.SetCameraMoveFlag(base.guideObject.flags.ctrlCamera, false);
+				BeginGuideInteraction();
+				prevScreenPos = eventData.position;
+				prevPlanePos = PlanePos(eventData.position);
 			}
 		}
 
 		public void OnInitializePotentialDrag(PointerEventData _eventData)
 		{
-			if (!GlobalMethod.IsCameraActionFlag(base.guideObject.flags.ctrlCamera))
+			if (base.guideObject != null && base.guideObject.flags != null)
 			{
-				base.guideObject.isDrag = true;
+				BeginGuideInteraction();
 				prevScreenPos = _eventData.position;
 				prevPlanePos = PlanePos(_eventData.position);
 			}
@@ -52,7 +54,7 @@ namespace HSceneUtility
 
 		public override void OnDrag(PointerEventData _eventData)
 		{
-			if (!GlobalMethod.IsCameraActionFlag(base.guideObject.flags.ctrlCamera))
+			if (base.guideObject != null && base.guideObject.isDrag && camera != null)
 			{
 				base.OnDrag(_eventData);
 				Vector3 zero = Vector3.zero;
@@ -92,18 +94,21 @@ namespace HSceneUtility
 
 		public void OnPointerUp(PointerEventData _eventData)
 		{
-			GlobalMethod.SetCameraMoveFlag(base.guideObject.flags.ctrlCamera, true);
-			base.guideObject.isDrag = false;
+			EndGuideInteraction();
 		}
 
 		private Vector3 PlanePos(Vector2 _screenPos)
 		{
+			if (camera == null)
+			{
+				return base.transform.position;
+			}
 			Plane plane = new Plane(base.transform.right, base.transform.position);
 			if (!plane.GetSide(camera.transform.position))
 			{
 				plane.SetNormalAndPosition(base.transform.right * -1f, base.transform.position);
 			}
-			Ray ray = RectTransformUtility.ScreenPointToRay(camera, _screenPos);
+			Ray ray = camera.ScreenPointToRay(_screenPos);
 			float enter = 0f;
 			return (!plane.Raycast(ray, out enter)) ? base.transform.position : ray.GetPoint(enter);
 		}
