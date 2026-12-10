@@ -63,6 +63,8 @@ namespace HSceneUtility
 
 		public HSceneGuideObject guideObject { get; set; }
 
+		private KksMobileInput.GuideCameraLock cameraLock;
+
 		protected Color ConvertColor(Color _color)
 		{
 			_color.r *= 0.75f;
@@ -74,10 +76,7 @@ namespace HSceneUtility
 
 		public void OnPointerEnter(PointerEventData eventData)
 		{
-			if (!GlobalMethod.IsCameraActionFlag(guideObject.flags.ctrlCamera))
-			{
-				colorNow = colorHighlighted;
-			}
+			colorNow = colorHighlighted;
 		}
 
 		public void OnPointerExit(PointerEventData eventData)
@@ -90,10 +89,7 @@ namespace HSceneUtility
 
 		public virtual void OnBeginDrag(PointerEventData eventData)
 		{
-			if (!GlobalMethod.IsCameraActionFlag(guideObject.flags.ctrlCamera))
-			{
-				isDrag = true;
-			}
+			BeginGuideInteraction();
 		}
 
 		public virtual void OnDrag(PointerEventData eventData)
@@ -102,13 +98,56 @@ namespace HSceneUtility
 
 		public virtual void OnEndDrag(PointerEventData eventData)
 		{
-			isDrag = false;
+			EndGuideInteraction();
 			colorNow = colorNormal;
 		}
 
 		private void OnDisable()
 		{
+			EndGuideInteraction();
 			colorNow = colorNormal;
+		}
+
+		private void OnDestroy()
+		{
+			EndGuideInteraction();
+		}
+
+		private void OnApplicationPause(bool paused)
+		{
+			if (paused)
+			{
+				EndGuideInteraction();
+			}
+		}
+
+		protected void BeginGuideInteraction()
+		{
+			if (guideObject == null || guideObject.flags == null)
+			{
+				return;
+			}
+			isDrag = true;
+			guideObject.isDrag = true;
+			if (cameraLock == null)
+			{
+				cameraLock = new KksMobileInput.GuideCameraLock();
+			}
+			cameraLock.Acquire(guideObject.flags.ctrlCamera);
+		}
+
+		protected void EndGuideInteraction()
+		{
+			isDrag = false;
+			if (guideObject != null)
+			{
+				guideObject.isDrag = false;
+			}
+			if (cameraLock != null)
+			{
+				cameraLock.Release();
+				cameraLock = null;
+			}
 		}
 
 		public virtual void Start()

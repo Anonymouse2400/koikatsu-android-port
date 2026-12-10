@@ -623,31 +623,6 @@ namespace ChaCustom
 			{
 				camCtrl.isConfigTargetTex = Manager.Config.EtcData.Look;
 			}
-			if (saveMode)
-			{
-				if (Input.GetMouseButtonUp(0) || Input.GetMouseButtonUp(1))
-				{
-					if ((bool)camCtrl)
-					{
-						camCtrl.NoCtrlCondition = () => false;
-					}
-				}
-				else if ((Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)) && Illusion.Utils.uGUI.isMouseHit && (bool)camCtrl)
-				{
-					camCtrl.NoCtrlCondition = () => true;
-				}
-			}
-			else if (Input.GetMouseButtonUp(0) || Input.GetMouseButtonUp(1))
-			{
-				if ((bool)camCtrl)
-				{
-					camCtrl.NoCtrlCondition = () => false;
-				}
-			}
-			else if ((Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)) && Illusion.Utils.uGUI.isMouseHit && (bool)camCtrl)
-			{
-				camCtrl.NoCtrlCondition = () => true;
-			}
 			if (cvsShortcut.enabled)
 			{
 				if (Input.anyKeyDown)

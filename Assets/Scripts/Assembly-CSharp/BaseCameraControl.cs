@@ -84,6 +84,12 @@ public class BaseCameraControl : MonoBehaviour
 
 	protected bool[] isDrags;
 
+	private bool touchPinchActive;
+
+	private float touchPinchDistance;
+
+	private Vector2 touchPinchCenter;
+
 	private ResetData CamReset;
 
 	public bool isInit;
@@ -220,55 +226,99 @@ public class BaseCameraControl : MonoBehaviour
 
 	protected bool InputTouchProc()
 	{
-		if (Input.touchCount < 1)
+		if (Input.touchCount < 1 || KksMobileInput.IsCameraBlocked)
+		{
+			touchPinchActive = false;
+			return false;
+		}
+
+		if (KksMobileInput.GetUsableTouchCount() >= 2)
+		{
+			return InputTouchPinchProc();
+		}
+
+		touchPinchActive = false;
+		if (KksMobileInput.GetUsableTouchCount() != 1)
 		{
 			return false;
 		}
-		float num = 10f * Time.deltaTime;
-		if (Input.touchCount == 3)
+
+		Touch touch = KksMobileInput.GetUsableTouch(0);
+		if (touch.phase != TouchPhase.Moved || touch.deltaPosition.sqrMagnitude <= 0.000001f)
 		{
-			Reset(0);
+			return false;
 		}
-		else if (Input.touchCount == 1)
+
+		Vector2 delta = touch.deltaPosition;
+		Vector3 zero = Vector3.zero;
+		if (cameraType == Config.Rotation)
 		{
-			Touch touch = Input.touches.First();
-			TouchPhase phase = touch.phase;
-			if (phase != 0 && phase == TouchPhase.Moved)
-			{
-				float num2 = 0.1f;
-				float num3 = 0.01f;
-				Vector3 zero = Vector3.zero;
-				if (cameraType == Config.Rotation)
-				{
-					zero.y += touch.deltaPosition.x * xRotSpeed * num * num2;
-					zero.x -= touch.deltaPosition.y * yRotSpeed * num * num2;
-					zero += base.transform.rotation.eulerAngles;
-					base.transform.rotation = Quaternion.Euler(zero);
-				}
-				else if (cameraType == Config.Translation)
-				{
-					CamDat.Dir.z -= touch.deltaPosition.x * xRotSpeed * num * num3;
-					CamDat.Pos.y += touch.deltaPosition.y * yRotSpeed * num * num3;
-				}
-				else if (cameraType == Config.MoveXY)
-				{
-					zero.x = touch.deltaPosition.x * xRotSpeed * num * num3;
-					zero.y = touch.deltaPosition.y * yRotSpeed * num * num3;
-					CamDat.Pos += base.transform.TransformDirection(zero);
-				}
-				else if (cameraType == Config.MoveXZ)
-				{
-					zero.x = touch.deltaPosition.x * xRotSpeed * num * num3;
-					zero.z = touch.deltaPosition.y * yRotSpeed * num * num3;
-					CamDat.Pos += base.transform.TransformDirection(zero);
-				}
-			}
+			CamDat.Rot.y = Mathf.Repeat(CamDat.Rot.y + delta.x * xRotSpeed * 0.04f, 360f);
+			CamDat.Rot.x = Mathf.Repeat(CamDat.Rot.x - delta.y * yRotSpeed * 0.04f, 360f);
+			base.transform.rotation = Quaternion.Euler(CamDat.Rot);
+		}
+		else if (cameraType == Config.Translation)
+		{
+			CamDat.Dir.z -= delta.x * xRotSpeed * 0.002f;
+			CamDat.Dir.z = Mathf.Min(0f, CamDat.Dir.z);
+			CamDat.Pos.y += delta.y * yRotSpeed * 0.002f;
+		}
+		else if (cameraType == Config.MoveXY)
+		{
+			zero.x = delta.x * 0.005f;
+			zero.y = delta.y * 0.005f;
+			CamDat.Pos += base.transform.TransformDirection(zero);
+		}
+		else if (cameraType == Config.MoveXZ)
+		{
+			zero.x = delta.x * 0.005f;
+			zero.z = delta.y * 0.005f;
+			CamDat.Pos += base.transform.TransformDirection(zero);
 		}
 		return true;
 	}
 
+	private bool InputTouchPinchProc()
+	{
+		Touch first = KksMobileInput.GetUsableTouch(0);
+		Touch second = KksMobileInput.GetUsableTouch(1);
+		float distance = Vector2.Distance(first.position, second.position);
+		Vector2 center = (first.position + second.position) * 0.5f;
+		if (!touchPinchActive)
+		{
+			touchPinchActive = true;
+			touchPinchDistance = distance;
+			touchPinchCenter = center;
+			return false;
+		}
+
+		bool changed = false;
+		float zoomDelta = distance - touchPinchDistance;
+		if (Mathf.Abs(zoomDelta) > 0.01f)
+		{
+			CamDat.Dir.z = Mathf.Min(0f, CamDat.Dir.z + zoomDelta * 0.005f);
+			changed = true;
+		}
+
+		Vector2 panDelta = center - touchPinchCenter;
+		if (panDelta.sqrMagnitude > 0.01f)
+		{
+			Vector3 pan = new Vector3(panDelta.x * 0.005f, panDelta.y * 0.005f, 0f);
+			CamDat.Pos += base.transform.TransformDirection(pan);
+			changed = true;
+		}
+
+		touchPinchDistance = distance;
+		touchPinchCenter = center;
+		return changed;
+	}
+
 	protected bool InputMouseWheelZoomProc()
 	{
+		if (Input.touchCount > 0 || KksMobileInput.IsCameraBlocked)
+		{
+			return false;
+		}
 		bool result = false;
 		float num = Input.GetAxis("Mouse ScrollWheel") * zoomSpeed;
 		if (num != 0f)
@@ -282,6 +332,10 @@ public class BaseCameraControl : MonoBehaviour
 
 	protected virtual bool InputMouseProc()
 	{
+		if (Input.touchCount > 0 || KksMobileInput.IsCameraBlocked)
+		{
+			return false;
+		}
 		bool flag = false;
 		bool[] array = new bool[CONFIG_SIZE];
 		array[1] = Input.GetMouseButton(0);
