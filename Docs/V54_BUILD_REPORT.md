@@ -6,10 +6,10 @@
 
 ```text
 文件：KoikatsuSunshine_arm64_zh_static_v54.apk
-大小：165191890 bytes
-SHA256：b51e5088e7711c2479c6f7606d37abd6870e71e0350cde0bc5f5dcbea0817b97
+大小：165191916 bytes
+SHA256：72a962eceebeb425c09219f4e6063afff7ca36a1720a0a0ced19702967b8f682
 包名：com.illusion.koikatsusunshine
-versionCode：56
+versionCode：57
 versionName：1.11.2
 minSdk：22
 targetSdk：28
@@ -52,7 +52,7 @@ KKS_INPUT_LOCALIZATION_SELFTEST_OK
 ```text
 runtime translations loaded=27071
 localization keys: 27071
-bundles scanned: 150
+bundles scanned: 294
 untranslated findings: 0
 ```
 

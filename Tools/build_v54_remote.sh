@@ -4,6 +4,7 @@ set -euo pipefail
 PROJECT=/root/lianhuo/kks_arm64_build/ExportedProject
 APK=/root/lianhuo/kks_android_port/KoikatsuSunshine_arm64_zh_static_v54.apk
 MAP="$PROJECT/Assets/Resources/Localization/ja_zh_runtime.txt"
+BUNDLE_LIST="$PROJECT/Tools/localization_bundle_list.txt"
 REPORT=/root/lianhuo/localization_audit_v54_build.jsonl
 
 cd "$PROJECT"
@@ -18,12 +19,13 @@ export JAVA_HOME=/opt/jdk8
 export PATH=/opt/jdk8/bin:$PATH
 export LD_LIBRARY_PATH="$PROJECT/Assets/Plugins/x86_64:${LD_LIBRARY_PATH:-}"
 export KKS_APK_PATH="$APK"
-export KKS_VERSION_CODE=56
+export KKS_VERSION_CODE=57
 
 /root/Knight/.venv/bin/python Tools/audit_localization.py \
   --project "$PROJECT" \
   --map "$MAP" \
   --data /root/lianhuo/kks_emulator_data \
+  --bundle-list "$BUNDLE_LIST" \
   --report "$REPORT" \
   --fail
 

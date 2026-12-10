@@ -191,6 +191,7 @@ def main() -> int:
     parser.add_argument("--project", required=True)
     parser.add_argument("--map", required=True)
     parser.add_argument("--data", help="root containing optional .unity3d bundles")
+    parser.add_argument("--bundle-list", help="optional relative paths of data bundles to scan")
     parser.add_argument("--report", required=True)
     parser.add_argument("--fail", action="store_true")
     args = parser.parse_args()
@@ -203,26 +204,35 @@ def main() -> int:
     findings = [("PROJECT", path, str(line), value) for path, value, line in scan_project(args.project, inline)]
     bundle_count = 0
     if args.data:
-        bundle_roots = [
-            "custom", "ui", "etcetra", "list", "shortcut", "communication",
-            "esthetic", "network", "twoshot", "map/list", "map/datepoint",
-            "map/areastatepoint", "map/actionpoint", "map/waitpoint",
-        ]
-        for relative in bundle_roots:
-            root = os.path.join(args.data, relative)
-            if not os.path.isdir(root):
-                continue
-            for dirpath, _, filenames in os.walk(root):
-                for filename in sorted(filenames):
-                    if not filename.endswith((".unity3d", ".ab")):
-                        continue
-                    path = os.path.join(dirpath, filename)
-                    bundle_count += 1
-                    try:
-                        for finding in scan_bundle(path, keys, inline):
-                            findings.append(("BUNDLE",) + finding)
-                    except Exception as exc:
-                        findings.append(("ERROR", path, type(exc).__name__, str(exc)))
+        bundle_paths = []
+        if args.bundle_list:
+            with open(args.bundle_list, encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if line and not line.startswith("#"):
+                        bundle_paths.append(os.path.join(args.data, line))
+        else:
+            bundle_roots = [
+                "custom", "ui", "etcetra", "list", "shortcut", "communication",
+                "esthetic", "network", "twoshot", "map/list", "map/datepoint",
+                "map/areastatepoint", "map/actionpoint", "map/waitpoint",
+            ]
+            for relative in bundle_roots:
+                root = os.path.join(args.data, relative)
+                if not os.path.isdir(root):
+                    continue
+                for dirpath, _, filenames in os.walk(root):
+                    for filename in sorted(filenames):
+                        if filename.endswith((".unity3d", ".ab")):
+                            bundle_paths.append(os.path.join(dirpath, filename))
+
+        for path in bundle_paths:
+            bundle_count += 1
+            try:
+                for finding in scan_bundle(path, keys, inline):
+                    findings.append(("BUNDLE",) + finding)
+            except Exception as exc:
+                findings.append(("ERROR", path, type(exc).__name__, str(exc)))
 
     os.makedirs(os.path.dirname(args.report), exist_ok=True)
     with open(args.report, "w", encoding="utf-8") as fh:

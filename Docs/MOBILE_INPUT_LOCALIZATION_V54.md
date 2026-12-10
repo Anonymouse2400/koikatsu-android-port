@@ -88,7 +88,7 @@ KKSAndroidBuildArm64.BuildArm64
 ```
 
 `audit_localization.py` 扫描工程内 `.unity`、`.prefab`、`.asset` 的文本字段，以及 `custom`、`ui`、`etcetra`、
-`list`、`shortcut`、`communication`、`esthetic` 等 150 个数据 bundle。所有含假名且不属于
+`list`、`shortcut`、`communication`、`esthetic` 等 294 个文本数据 bundle。所有含假名且不属于
 `[Hあだ名]`/`[Pあだ名]` 占位符的文本，必须能被运行时映射覆盖。
 
 编译前还会检查运行时映射文件、移动输入仲裁和 guide 相机锁是否仍在工程中。
@@ -99,7 +99,7 @@ KKSAndroidBuildArm64.BuildArm64
 runtime translations loaded=27071
 KKS_INPUT_LOCALIZATION_SELFTEST_OK
 localization keys: 27071
-bundles scanned: 150
+bundles scanned: 294
 untranslated findings: 0
 ```
 

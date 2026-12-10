@@ -3,6 +3,7 @@
 @inline	だからよー	是啊
 @inline	ちばりよー	加油哟
 @inline	キジムナー	木精灵
+@inline	こそばい	痒痒
 @inline	ぜんざい	善哉
 @inline	てーげー	差不多
 @inline	はいさい	海赛
@@ -11,12 +12,14 @@
 @inline	ウムヤー	恋人
 @inline	サンニン	月桃
 @inline	あがっ	啊痛
+@inline	たにゅ	小不点
 @inline	ウムイ	思念
 @inline	オモイ	思念
 @inline	大好き	最喜欢
 @inline	です	啦
 @inline	小ヨ	小夜
 @inline	想い	思念
+@inline	ー	～
 \n<size=48>仲良くなろう！</size>	\n<size=48>让我们成为好朋友吧！</size=48>
 \n　<size=48> 行動！</size>	\n　<size=48> 行动！</size=48>
 \n　<size=48>告白 !!</size>	\n　<size=48>告白！！</size=48>
