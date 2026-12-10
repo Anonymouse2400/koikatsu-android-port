@@ -51,7 +51,7 @@ test -s "$APK"
 sha256sum "$APK" | tee /root/lianhuo/UNITY_BUILD_v54.sha256
 
 if [ "${KKS_KEEP_CACHE:-0}" != "1" ]; then
-  rm -rf "$PROJECT/Temp/StagingArea"
-  rm -rf "$PROJECT/Library/il2cpp_android_arm64-v8a/il2cpp_cache"
+  rm -rf "$PROJECT/Temp"
+  rm -rf "$PROJECT/Library/il2cpp_android_arm64-v8a"
   rm -rf "$PROJECT/Library/Bee"
 fi

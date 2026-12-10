@@ -116,7 +116,7 @@ scp Tools/*.py root@64.20.61.133:/root/lianhuo/kks_arm64_build/ExportedProject/T
 ssh root@64.20.61.133 /root/lianhuo/build_v54_remote.sh
 ```
 
-脚本结束会删除 `Temp/StagingArea`、IL2CPP cache 和 Gradle/Bee 中间缓存。
+脚本结束会删除整个 `Temp`、IL2CPP cache 目录和 Gradle/Bee 中间缓存。
 
 ## 6. 约束
 

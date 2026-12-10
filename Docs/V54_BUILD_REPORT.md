@@ -63,8 +63,8 @@ untranslated findings: 0
 构建结束后已确认：
 
 - 无残留 Unity/IL2CPP/Gradle 进程；
-- `Temp/StagingArea` 已删除；
-- `Library/il2cpp_android_arm64-v8a/il2cpp_cache` 已删除；
+- `Temp` 已删除；
+- `Library/il2cpp_android_arm64-v8a` 已删除；
 - `Library/Bee` 已删除。
 
 ## 验证边界
